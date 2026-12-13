@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đăng Lý huhihuhu — Tạo Đề Trắc Nghiệm Từ PDF</title>
+  <title>Đăng Lý huhihuhu — Tạo Đề Trắc Nghiệm Từ Tài Liệu</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +20,7 @@
         <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">ĐL</div>
         <div>
           <h1 class="text-sm sm:text-base font-bold text-slate-900">Đăng Lý huhihuhu</h1>
-          <p class="text-[11px] text-slate-500">Tải PDF lên là tạo đề thi trắc nghiệm ngay</p>
+          <p class="text-[11px] text-slate-500">Hỗ trợ PDF, Word (.docx), PowerPoint (.pptx), TXT, Ảnh hoặc dán văn bản</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -50,19 +50,65 @@
       </div>
 
       <div class="border-t border-slate-100 pt-5">
-        <h2 class="text-base sm:text-lg font-bold text-slate-900">2. Tải tài liệu PDF cần ôn tập</h2>
-        <p class="text-xs text-slate-500 mt-0.5">Backend sẽ tự đọc toàn bộ trang PDF, chia cụm đều và trả về đề trắc nghiệm.</p>
-
-        <label id="drop-zone" for="file-input" class="mt-3 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/30 rounded-2xl p-6 text-center cursor-pointer transition-colors">
-          <input id="file-input" type="file" accept=".pdf" class="hidden" />
-          <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-lg mb-2">+</div>
-          <p id="file-label" class="text-sm font-semibold text-slate-800">Bấm để chọn file PDF hoặc kéo thả vào đây</p>
-          <p id="file-meta" class="text-xs text-slate-500 mt-1">Chỉ hỗ trợ định dạng .pdf</p>
-        </label>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">2. Chọn môn học</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Chọn môn để dùng tài liệu có sẵn hoặc tự tải tài liệu của bạn lên.</p>
+          </div>
+          <button id="refresh-subjects-btn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+            Làm mới
+          </button>
+        </div>
+        <div id="subject-grid" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
 
       <div class="border-t border-slate-100 pt-5">
-        <h2 class="text-base sm:text-lg font-bold text-slate-900">3. Cấu hình đề thi</h2>
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">3. Chọn nguồn tài liệu</h2>
+        <div class="mt-3 grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100">
+          <button id="tab-library-btn" type="button" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+            Tài liệu có sẵn của môn
+          </button>
+          <button id="tab-upload-btn" type="button" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+            Tự tải tài liệu lên (tối đa 50 file)
+          </button>
+        </div>
+
+        <div id="library-panel" class="hidden mt-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="library-title" class="text-xs sm:text-sm font-semibold text-slate-800"></span>
+            <span id="library-badge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold"></span>
+          </div>
+          <div id="library-files-list" class="space-y-1.5"></div>
+          <p id="library-hint" class="text-xs text-slate-500 leading-relaxed"></p>
+        </div>
+
+        <div id="upload-panel" class="mt-3">
+          <p class="text-xs text-slate-500">Nhận tối đa 50 file PDF, Word (.docx), PowerPoint (.pptx), TXT, MD và ảnh chụp cùng lúc (JPG, PNG, WEBP).</p>
+
+          <label id="drop-zone" for="file-input" class="mt-2.5 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/30 rounded-2xl p-6 text-center cursor-pointer transition-colors">
+            <input id="file-input" type="file" accept=".pdf,.docx,.pptx,.txt,.md,image/png,image/jpeg,image/webp" multiple class="hidden" />
+            <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-lg mb-2">+</div>
+            <p id="file-label" class="text-sm font-semibold text-slate-800">Bấm để chọn tối đa 50 file hoặc kéo thả vào đây</p>
+            <p id="file-meta" class="text-xs text-slate-500 mt-1">Hỗ trợ .pdf, .docx, .pptx, .txt, .md, .jpg, .png, .webp — Có thể chọn nhiều lần để thêm file</p>
+          </label>
+          <div id="file-list-wrap" class="hidden mt-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span id="file-count-badge" class="font-semibold text-slate-700"></span>
+              <button id="clear-files-btn" type="button" class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">Xóa tất cả</button>
+            </div>
+            <div id="file-list" class="max-h-44 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/60"></div>
+          </div>
+          <div class="mt-3">
+            <button id="toggle-paste-btn" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer">
+              + Hoặc dán trực tiếp nội dung văn bản vào đây
+            </button>
+            <textarea id="paste-input" rows="4" placeholder="Dán nội dung bài giảng, đề cương hoặc tóm tắt chương..." class="hidden mt-2 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-100 pt-5">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">4. Cấu hình đề thi</h2>
         <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label for="num-select" class="block text-xs font-semibold text-slate-700 mb-1">Số lượng câu</label>
@@ -98,14 +144,14 @@
       <div id="loading-box" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 space-y-1.5">
         <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-indigo-900">
           <span class="inline-block w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></span>
-          <span id="loading-text">Đang gửi file PDF lên server và tạo đề...</span>
+          <span id="loading-text">Đang gửi tài liệu lên server và tạo đề...</span>
         </div>
         <p class="text-[11px] text-indigo-700">Nếu server Render gói miễn phí vừa ngủ dậy, lượt đầu tiên có thể mất 30–50 giây.</p>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-3 pt-1">
         <button id="generate-btn" type="button" class="flex-1 py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm cursor-pointer">
-          Gửi PDF &amp; Tạo đề ngay
+          Gửi tài liệu &amp; Tạo đề ngay
         </button>
         <button id="demo-btn" type="button" class="py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm cursor-pointer">
           Làm thử Đề mẫu
@@ -166,7 +212,7 @@
 
   <script>
     // Dán sẵn link Render Backend của bạn vào đây trước khi đẩy lên Netlify để người dùng không phải tự nhập:
-    const DEFAULT_SERVER_URL = 'https://quiz-backend-2rrp.onrender.com/';
+    const DEFAULT_SERVER_URL = 'https://quiz-backend-2rrp.onrender.com';
 
     const DEMO_QUESTIONS = [
       {
@@ -192,8 +238,18 @@
       }
     ];
 
+    const DEFAULT_SUBJECTS = [
+      { id: 'thanh-toan-quoc-te', name: 'Thanh toán quốc tế', description: 'Hối phiếu, Séc, L/C, UCP 600, ISBP, nhờ thu, chuyển tiền', folder: 'thanh-toan-quoc-te', file_count: 0, files: [], has_library: true },
+      { id: 'giao-nhan-van-tai-quoc-te', name: 'Giao nhận vận tải quốc tế', description: 'Incoterms, vận đơn (B/L, AWB), container, giao nhận, bảo hiểm', folder: 'giao-nhan-van-tai-quoc-te', file_count: 0, files: [], has_library: true },
+      { id: 'kinh-doanh-quoc-te', name: 'Kinh doanh quốc tế', description: 'Thương mại quốc tế, FDI, chiến lược toàn cầu, tỷ giá, văn hóa', folder: 'kinh-doanh-quoc-te', file_count: 0, files: [], has_library: true },
+      { id: 'khac', name: 'Môn học khác', description: 'Tự tải tài liệu hoặc dán văn bản cho bất kỳ môn học nào', folder: '', file_count: 0, files: [], has_library: false }
+    ];
+
     const LETTERS = ['A', 'B', 'C', 'D'];
-    let selectedFile = null;
+    let subjectsData = [...DEFAULT_SUBJECTS];
+    let selectedSubjectId = 'thanh-toan-quoc-te';
+    let sourceMode = 'upload';
+    let selectedFiles = [];
     let activeQuestions = [];
     let answers = {};
     let submitted = false;
@@ -207,10 +263,28 @@
     const backSetupBtn = document.getElementById('back-setup-btn');
 
     const serverUrlInput = document.getElementById('server-url-input');
+    const subjectGrid = document.getElementById('subject-grid');
+    const refreshSubjectsBtn = document.getElementById('refresh-subjects-btn');
+    const tabLibraryBtn = document.getElementById('tab-library-btn');
+    const tabUploadBtn = document.getElementById('tab-upload-btn');
+    const libraryPanel = document.getElementById('library-panel');
+    const uploadPanel = document.getElementById('upload-panel');
+    const libraryTitle = document.getElementById('library-title');
+    const libraryBadge = document.getElementById('library-badge');
+    const libraryFilesList = document.getElementById('library-files-list');
+    const libraryHint = document.getElementById('library-hint');
     const fileInput = document.getElementById('file-input');
+    const togglePasteBtn = document.getElementById('toggle-paste-btn');
+    const pasteInput = document.getElementById('paste-input');
+    togglePasteBtn.addEventListener('click', () => pasteInput.classList.toggle('hidden'));
     const dropZone = document.getElementById('drop-zone');
     const fileLabel = document.getElementById('file-label');
     const fileMeta = document.getElementById('file-meta');
+    const fileListWrap = document.getElementById('file-list-wrap');
+    const fileCountBadge = document.getElementById('file-count-badge');
+    const fileListEl = document.getElementById('file-list');
+    const clearFilesBtn = document.getElementById('clear-files-btn');
+    const MAX_FILES = 50;
     const numSelect = document.getElementById('num-select');
     const diffSelect = document.getElementById('diff-select');
     const timeSelect = document.getElementById('time-select');
@@ -246,7 +320,153 @@
       try {
         localStorage.setItem('quiz_backend_url', serverUrlInput.value.trim());
       } catch (e) {}
+      loadSubjectsFromServer();
     });
+
+    function getActiveSubject() {
+      return subjectsData.find((s) => s.id === selectedSubjectId) || subjectsData[0];
+    }
+
+    function setSourceMode(mode) {
+      const subj = getActiveSubject();
+      if (mode === 'library' && (!subj || !subj.has_library)) {
+        sourceMode = 'upload';
+      } else {
+        sourceMode = mode;
+      }
+
+      const isLib = sourceMode === 'library';
+      tabLibraryBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ' + (
+        isLib ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+      );
+      tabUploadBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ' + (
+        !isLib ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+      );
+
+      if (subj && !subj.has_library) {
+        tabLibraryBtn.classList.add('opacity-50');
+      }
+
+      libraryPanel.classList.toggle('hidden', !isLib);
+      uploadPanel.classList.toggle('hidden', isLib);
+      renderLibraryPanel();
+    }
+
+    function renderLibraryPanel() {
+      const subj = getActiveSubject();
+      if (!subj) return;
+      libraryTitle.textContent = `Tài liệu có sẵn — ${subj.name}`;
+      libraryFilesList.innerHTML = '';
+
+      if (!subj.has_library) {
+        libraryBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-200 text-slate-700';
+        libraryBadge.textContent = 'Không có thư viện';
+        libraryHint.textContent = 'Môn học này dùng để tải tài liệu riêng của bạn lên.';
+        return;
+      }
+
+      if (subj.file_count > 0) {
+        libraryBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700';
+        libraryBadge.textContent = `Sẵn sàng (${subj.file_count} file)`;
+        subj.files.forEach((fname) => {
+          const item = document.createElement('div');
+          item.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-700';
+          const ext = (fname.split('.').pop() || '').toUpperCase();
+          item.innerHTML = `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[10px]">${ext}</span><span class="truncate font-medium">${fname}</span>`;
+          libraryFilesList.appendChild(item);
+        });
+        libraryHint.textContent = 'Bấm "Gửi tài liệu & Tạo đề ngay" bên dưới để tạo đề trực tiếp từ bộ tài liệu này.';
+      } else {
+        libraryBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800';
+        libraryBadge.textContent = 'Chưa có file';
+        libraryHint.textContent = `Chủ web chưa tải tài liệu sẵn cho môn ${subj.name} (thêm file vào thư mục library/${subj.folder} trên GitHub quiz-backend). Bạn có thể chuyển sang tab "Tự tải tài liệu lên" để dùng ngay.`;
+      }
+    }
+
+    function renderSubjects() {
+      subjectGrid.innerHTML = '';
+      subjectsData.forEach((subj) => {
+        const active = subj.id === selectedSubjectId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'text-left p-3.5 rounded-xl border transition-all cursor-pointer ' + (
+          active
+            ? 'border-indigo-600 bg-indigo-50/60 ring-2 ring-indigo-500/20'
+            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+        );
+
+        const top = document.createElement('div');
+        top.className = 'flex items-start justify-between gap-2';
+
+        const title = document.createElement('span');
+        title.className = 'text-sm font-bold text-slate-900';
+        title.textContent = subj.name;
+
+        const badge = document.createElement('span');
+        if (!subj.has_library) {
+          badge.className = 'shrink-0 text-[10px] px-2 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-600';
+          badge.textContent = 'Tự tải lên';
+        } else if (subj.file_count > 0) {
+          badge.className = 'shrink-0 text-[10px] px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700';
+          badge.textContent = `Có sẵn ${subj.file_count} file`;
+        } else {
+          badge.className = 'shrink-0 text-[10px] px-2 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-500';
+          badge.textContent = 'Chưa có file sẵn';
+        }
+
+        top.appendChild(title);
+        top.appendChild(badge);
+
+        const desc = document.createElement('p');
+        desc.className = 'text-xs text-slate-500 mt-1 line-clamp-2';
+        desc.textContent = subj.description;
+
+        btn.appendChild(top);
+        btn.appendChild(desc);
+
+        btn.addEventListener('click', () => {
+          selectedSubjectId = subj.id;
+          renderSubjects();
+          setSourceMode(subj.file_count > 0 ? 'library' : 'upload');
+        });
+
+        subjectGrid.appendChild(btn);
+      });
+    }
+
+    async function loadSubjectsFromServer() {
+      const baseUrl = serverUrlInput.value.trim().replace(/\/+$/, '');
+      if (!baseUrl || !baseUrl.startsWith('https://')) {
+        renderSubjects();
+        setSourceMode('upload');
+        return;
+      }
+      try {
+        const res = await fetch(`${baseUrl}/api/subjects`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.subjects) && data.subjects.length > 0) {
+          subjectsData = data.subjects;
+          if (!subjectsData.some((s) => s.id === selectedSubjectId)) {
+            selectedSubjectId = subjectsData[0].id;
+          }
+          renderSubjects();
+          const cur = getActiveSubject();
+          setSourceMode(cur && cur.file_count > 0 ? 'library' : 'upload');
+        }
+      } catch (e) {
+        renderSubjects();
+        setSourceMode('upload');
+      }
+    }
+
+    tabLibraryBtn.addEventListener('click', () => setSourceMode('library'));
+    tabUploadBtn.addEventListener('click', () => setSourceMode('upload'));
+    refreshSubjectsBtn.addEventListener('click', loadSubjectsFromServer);
+
+    renderSubjects();
+    setSourceMode('upload');
+    loadSubjectsFromServer();
 
     function showError(msg) {
       errorBox.textContent = msg;
@@ -263,21 +483,110 @@
       generateBtn.classList.toggle('opacity-60', show);
     }
 
-    function handleFile(file) {
-      hideError();
-      if (!file.name.toLowerCase().endsWith('.pdf')) {
-        showError('Vui lòng chọn đúng file định dạng .pdf');
+    function formatFileSize(bytes) {
+      if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderSelectedFiles() {
+      fileListEl.innerHTML = '';
+      if (selectedFiles.length === 0) {
+        fileListWrap.classList.add('hidden');
+        fileLabel.textContent = 'Bấm để chọn tối đa 50 file hoặc kéo thả vào đây';
+        fileMeta.textContent = 'Hỗ trợ .pdf, .docx, .pptx, .txt, .md, .jpg, .png, .webp — Có thể chọn nhiều lần để thêm file';
         return;
       }
-      selectedFile = file;
-      fileLabel.textContent = file.name;
-      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-      fileMeta.textContent = `Dung lượng: ${sizeMb} MB — Sẵn sàng gửi lên server`;
+
+      fileListWrap.classList.remove('hidden');
+      const totalMb = (selectedFiles.reduce((sum, f) => sum + f.size, 0) / (1024 * 1024)).toFixed(2);
+      fileLabel.textContent = selectedFiles.length === 1 ? selectedFiles[0].name : `Đã chọn ${selectedFiles.length} / ${MAX_FILES} file`;
+      fileMeta.textContent = `Tổng dung lượng: ${totalMb} MB — Bấm để thêm file (tối đa ${MAX_FILES} file)`;
+      fileCountBadge.textContent = `Danh sách tài liệu (${selectedFiles.length}/${MAX_FILES} file • ${totalMb} MB)`;
+
+      selectedFiles.forEach((f, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-3 py-2 text-xs';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2 min-w-0';
+
+        const ext = (f.name.split('.').pop() || '').toUpperCase();
+        const badge = document.createElement('span');
+        badge.className = 'shrink-0 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[10px] border border-indigo-200';
+        badge.textContent = ext || 'FILE';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'truncate text-slate-800 font-medium';
+        nameEl.textContent = f.name;
+
+        const sizeEl = document.createElement('span');
+        sizeEl.className = 'shrink-0 text-slate-400 tabular-nums';
+        sizeEl.textContent = formatFileSize(f.size);
+
+        left.appendChild(badge);
+        left.appendChild(nameEl);
+        left.appendChild(sizeEl);
+
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'shrink-0 px-1.5 py-0.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold cursor-pointer';
+        rmBtn.textContent = '×';
+        rmBtn.title = 'Xóa file này';
+        rmBtn.addEventListener('click', () => {
+          selectedFiles.splice(idx, 1);
+          renderSelectedFiles();
+        });
+
+        row.appendChild(left);
+        row.appendChild(rmBtn);
+        fileListEl.appendChild(row);
+      });
+    }
+
+    clearFilesBtn.addEventListener('click', () => {
+      selectedFiles = [];
+      fileInput.value = '';
+      hideError();
+      renderSelectedFiles();
+    });
+
+    function handleFiles(fileList) {
+      hideError();
+      const arr = Array.from(fileList || []);
+      const valid = arr.filter((f) => {
+        const name = f.name.toLowerCase();
+        return name.endsWith('.pdf') || name.endsWith('.docx') || name.endsWith('.pptx') || name.endsWith('.txt') || name.endsWith('.md') || name.endsWith('.jpg') || name.endsWith('.jpeg') || name.endsWith('.png') || name.endsWith('.webp');
+      });
+      if (valid.length === 0) {
+        const hasOldPpt = arr.some((f) => f.name.toLowerCase().endsWith('.ppt'));
+        showError(hasOldPpt ? 'File .ppt cũ chưa hỗ trợ trực tiếp. Vui lòng mở bằng PowerPoint và chọn Save As -> .pptx hoặc .pdf.' : 'Định dạng chưa hỗ trợ. Vui lòng chọn PDF, Word (.docx), PowerPoint (.pptx), TXT, MD hoặc ảnh (.jpg, .png, .webp).');
+        fileInput.value = '';
+        return;
+      }
+
+      const existingKeys = new Set(selectedFiles.map((f) => `${f.name}_${f.size}_${f.lastModified}`));
+      const merged = [...selectedFiles];
+      for (const f of valid) {
+        const key = `${f.name}_${f.size}_${f.lastModified}`;
+        if (!existingKeys.has(key)) {
+          existingKeys.add(key);
+          merged.push(f);
+        }
+      }
+
+      if (merged.length > MAX_FILES) {
+        selectedFiles = merged.slice(0, MAX_FILES);
+        showError(`Chỉ cho phép tải lên tối đa ${MAX_FILES} file cùng lúc. Hệ thống đã giữ lại ${MAX_FILES} file đầu tiên.`);
+      } else {
+        selectedFiles = merged;
+      }
+
+      fileInput.value = '';
+      renderSelectedFiles();
     }
 
     fileInput.addEventListener('change', (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (f) handleFile(f);
+      if (e.target.files && e.target.files.length > 0) handleFiles(e.target.files);
     });
 
     dropZone.addEventListener('dragover', (e) => {
@@ -292,8 +601,7 @@
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/40');
-      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) handleFile(f);
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) handleFiles(e.dataTransfer.files);
     });
 
     generateBtn.addEventListener('click', async () => {
@@ -303,13 +611,25 @@
         showError('Vui lòng nhập link Backend Render hợp lệ bắt đầu bằng https://');
         return;
       }
-      if (!selectedFile) {
-        showError('Vui lòng chọn một file PDF để tạo đề.');
+      const subj = getActiveSubject();
+      const pasted = pasteInput.value.trim();
+      if (sourceMode === 'library') {
+        if (!subj || !subj.has_library || subj.file_count === 0) {
+          showError('Môn này chưa có tài liệu sẵn trên server. Hãy chuyển sang tab "Tự tải tài liệu lên".');
+          return;
+        }
+      } else if (selectedFiles.length === 0 && !pasted) {
+        showError('Vui lòng chọn ít nhất 1 file (PDF, Word, TXT, Ảnh) hoặc dán nội dung văn bản.');
         return;
       }
 
       const formData = new FormData();
-      formData.append('file', selectedFile);
+      formData.append('subject_id', selectedSubjectId);
+      formData.append('source_mode', sourceMode);
+      if (sourceMode === 'upload') {
+        selectedFiles.forEach((f) => formData.append('files', f));
+        if (pasted) formData.append('pasted_text', pasted);
+      }
       formData.append('num_questions', numSelect.value);
       formData.append('difficulty_mode', diffSelect.value);
 
@@ -321,7 +641,10 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data.detail || `Lỗi server (HTTP ${res.status})`);
+          const detailText = typeof data.detail === 'string'
+            ? data.detail
+            : (data.detail ? JSON.stringify(data.detail) : `Lỗi server (HTTP ${res.status})`);
+          throw new Error(detailText);
         }
         if (!Array.isArray(data.questions) || data.questions.length === 0) {
           throw new Error('Server không trả về danh sách câu hỏi hợp lệ.');
