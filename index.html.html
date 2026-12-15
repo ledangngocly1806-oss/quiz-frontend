@@ -47,6 +47,17 @@
         </div>
         <p class="text-xs text-slate-500 mt-0.5">Dán link server FastAPI bạn đã deploy lên Render (hoặc sửa biến <code class="bg-slate-100 px-1 rounded">DEFAULT_SERVER_URL</code> trong code trước khi đưa lên Netlify).</p>
         <input id="server-url-input" type="url" placeholder="https://ten-app-cua-ban.onrender.com" class="mt-2.5 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="mt-3 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="user-key-input" class="text-xs font-semibold text-slate-700">Gemini API Key riêng của bạn (tùy chọn)</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 underline">Lấy key miễn phí tại Google AI Studio</a>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5">Để trống nếu dùng key mặc định của hệ thống; dán key riêng của bạn (chỉ lưu trên trình duyệt) để dùng hạn mức Gemini của riêng bạn.</p>
+          <div class="mt-2 flex gap-2">
+            <input id="user-key-input" type="password" placeholder="AIza... (không bắt buộc)" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="toggle-key-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Hiện</button>
+          </div>
+        </div>
       </div>
 
       <div class="border-t border-slate-100 pt-5">
@@ -78,7 +89,15 @@
             <span id="library-title" class="text-xs sm:text-sm font-semibold text-slate-800"></span>
             <span id="library-badge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold"></span>
           </div>
-          <div id="library-files-list" class="space-y-1.5"></div>
+          <div id="library-select-bar" class="hidden flex items-center justify-between gap-2 text-xs pt-1">
+            <span id="library-selected-count" class="font-semibold text-indigo-700"></span>
+            <div class="flex items-center gap-2">
+              <button id="lib-select-all-btn" type="button" class="text-indigo-600 hover:text-indigo-800 font-semibold cursor-pointer">Chọn tất cả</button>
+              <span class="text-slate-300">|</span>
+              <button id="lib-clear-all-btn" type="button" class="text-slate-500 hover:text-rose-600 font-semibold cursor-pointer">Bỏ chọn</button>
+            </div>
+          </div>
+          <div id="library-files-list" class="max-h-56 overflow-y-auto space-y-1.5"></div>
           <p id="library-hint" class="text-xs text-slate-500 leading-relaxed"></p>
         </div>
 
@@ -183,17 +202,49 @@
     </section>
 
     <aside class="lg:col-span-4">
-      <div class="sticky top-20 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-slate-800">Bảng câu hỏi</h2>
-          <span class="text-xs text-slate-500">Bấm để nhảy tới câu</span>
+      <div class="sticky top-20 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800">Bảng câu hỏi</h2>
+            <span class="text-xs text-slate-500">Bấm để nhảy tới câu</span>
+          </div>
+          <div id="nav-grid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-1.5"></div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span>Chưa chọn</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>Đã chọn</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span>Đúng</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span>Sai</span>
+          </div>
         </div>
-        <div id="nav-grid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-1.5"></div>
-        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-600">
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span>Chưa chọn</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>Đã chọn</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span>Đúng</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span>Sai</span>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Trợ lý AI bên cạnh</h2>
+              <p class="text-[11px] text-slate-500">Hỏi trực tiếp hoặc mở cửa sổ Gemini / ChatGPT</p>
+            </div>
+            <button id="sidebar-clear-chat" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer">Xóa</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="launch-gemini-win" type="button" class="py-1.5 px-2.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold cursor-pointer">
+              Mở Gemini.com
+            </button>
+            <button id="launch-chatgpt-win" type="button" class="py-1.5 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer">
+              Mở ChatGPT
+            </button>
+          </div>
+
+          <div id="sidebar-chat-messages" class="h-56 overflow-y-auto space-y-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div class="text-slate-500 leading-relaxed">
+              Bạn có thể gõ câu hỏi bất kỳ vào đây để hỏi AI ngay bên cạnh đề thi, hoặc bấm nút "Hỏi ở thanh bên" trên từng câu hỏi.
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="sidebar-chat-input" type="text" placeholder="Hỏi AI về bài đang làm..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="sidebar-chat-send" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer shrink-0">Gửi</button>
+          </div>
         </div>
       </div>
     </aside>
@@ -250,6 +301,7 @@
     let selectedSubjectId = 'thanh-toan-quoc-te';
     let sourceMode = 'upload';
     let selectedFiles = [];
+    let selectedLibraryFiles = {};
     let activeQuestions = [];
     let answers = {};
     let submitted = false;
@@ -263,6 +315,8 @@
     const backSetupBtn = document.getElementById('back-setup-btn');
 
     const serverUrlInput = document.getElementById('server-url-input');
+    const userKeyInput = document.getElementById('user-key-input');
+    const toggleKeyBtn = document.getElementById('toggle-key-btn');
     const subjectGrid = document.getElementById('subject-grid');
     const refreshSubjectsBtn = document.getElementById('refresh-subjects-btn');
     const tabLibraryBtn = document.getElementById('tab-library-btn');
@@ -271,6 +325,10 @@
     const uploadPanel = document.getElementById('upload-panel');
     const libraryTitle = document.getElementById('library-title');
     const libraryBadge = document.getElementById('library-badge');
+    const librarySelectBar = document.getElementById('library-select-bar');
+    const librarySelectedCount = document.getElementById('library-selected-count');
+    const libSelectAllBtn = document.getElementById('lib-select-all-btn');
+    const libClearAllBtn = document.getElementById('lib-clear-all-btn');
     const libraryFilesList = document.getElementById('library-files-list');
     const libraryHint = document.getElementById('library-hint');
     const fileInput = document.getElementById('file-input');
@@ -308,6 +366,14 @@
     const confirmText = document.getElementById('confirm-text');
     const cancelSubmitBtn = document.getElementById('cancel-submit-btn');
     const confirmSubmitBtn = document.getElementById('confirm-submit-btn');
+    const sidebarChatMessages = document.getElementById('sidebar-chat-messages');
+    const sidebarChatInput = document.getElementById('sidebar-chat-input');
+    const sidebarChatSend = document.getElementById('sidebar-chat-send');
+    const sidebarClearChat = document.getElementById('sidebar-clear-chat');
+    const launchGeminiWin = document.getElementById('launch-gemini-win');
+    const launchChatgptWin = document.getElementById('launch-chatgpt-win');
+    let sidebarHistory = [];
+    let lastFocusedQuestion = null;
 
     try {
       const saved = localStorage.getItem('quiz_backend_url');
@@ -315,6 +381,22 @@
     } catch (e) {
       serverUrlInput.value = DEFAULT_SERVER_URL;
     }
+
+    try {
+      userKeyInput.value = localStorage.getItem('user_gemini_api_key') || '';
+    } catch (e) {}
+
+    userKeyInput.addEventListener('change', () => {
+      try {
+        localStorage.setItem('user_gemini_api_key', userKeyInput.value.trim());
+      } catch (e) {}
+    });
+
+    toggleKeyBtn.addEventListener('click', () => {
+      const isPwd = userKeyInput.type === 'password';
+      userKeyInput.type = isPwd ? 'text' : 'password';
+      toggleKeyBtn.textContent = isPwd ? 'Ẩn' : 'Hiện';
+    });
 
     serverUrlInput.addEventListener('change', () => {
       try {
@@ -352,6 +434,23 @@
       renderLibraryPanel();
     }
 
+    function ensureLibrarySelection(subj) {
+      if (!subj || !Array.isArray(subj.files)) return new Set();
+      if (!selectedLibraryFiles[subj.id]) {
+        selectedLibraryFiles[subj.id] = new Set(subj.files);
+      } else {
+        const validSet = new Set(subj.files);
+        selectedLibraryFiles[subj.id] = new Set(
+          Array.from(selectedLibraryFiles[subj.id]).filter((f) => validSet.has(f))
+        );
+      }
+      return selectedLibraryFiles[subj.id];
+    }
+
+    function updateLibrarySelectedCount(subj, chosenSet) {
+      librarySelectedCount.textContent = `Đã chọn ${chosenSet.size} / ${subj.files.length} file để tạo đề`;
+    }
+
     function renderLibraryPanel() {
       const subj = getActiveSubject();
       if (!subj) return;
@@ -359,6 +458,7 @@
       libraryFilesList.innerHTML = '';
 
       if (!subj.has_library) {
+        librarySelectBar.classList.add('hidden');
         libraryBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-200 text-slate-700';
         libraryBadge.textContent = 'Không có thư viện';
         libraryHint.textContent = 'Môn học này dùng để tải tài liệu riêng của bạn lên.';
@@ -366,22 +466,65 @@
       }
 
       if (subj.file_count > 0) {
+        librarySelectBar.classList.remove('hidden');
         libraryBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700';
         libraryBadge.textContent = `Sẵn sàng (${subj.file_count} file)`;
+        const chosenSet = ensureLibrarySelection(subj);
+        updateLibrarySelectedCount(subj, chosenSet);
+
         subj.files.forEach((fname) => {
-          const item = document.createElement('div');
-          item.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-700';
+          const checked = chosenSet.has(fname);
+          const label = document.createElement('label');
+          label.className = 'flex items-center gap-2.5 px-3 py-2 rounded-lg border text-xs cursor-pointer transition-colors ' + (
+            checked ? 'bg-white border-indigo-300 text-slate-800' : 'bg-slate-50 border-slate-200 text-slate-500'
+          );
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = checked;
+          cb.className = 'w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0';
+          cb.addEventListener('change', () => {
+            if (cb.checked) chosenSet.add(fname);
+            else chosenSet.delete(fname);
+            renderLibraryPanel();
+          });
+
           const ext = (fname.split('.').pop() || '').toUpperCase();
-          item.innerHTML = `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[10px]">${ext}</span><span class="truncate font-medium">${fname}</span>`;
-          libraryFilesList.appendChild(item);
+          const badge = document.createElement('span');
+          badge.className = 'shrink-0 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[10px]';
+          badge.textContent = ext;
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'truncate font-medium';
+          nameSpan.textContent = fname;
+
+          label.appendChild(cb);
+          label.appendChild(badge);
+          label.appendChild(nameSpan);
+          libraryFilesList.appendChild(label);
         });
-        libraryHint.textContent = 'Bấm "Gửi tài liệu & Tạo đề ngay" bên dưới để tạo đề trực tiếp từ bộ tài liệu này.';
+        libraryHint.textContent = 'Tích chọn các file bạn muốn ôn rồi bấm "Gửi tài liệu & Tạo đề ngay" bên dưới.';
       } else {
+        librarySelectBar.classList.add('hidden');
         libraryBadge.className = 'text-[11px] px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800';
         libraryBadge.textContent = 'Chưa có file';
         libraryHint.textContent = `Chủ web chưa tải tài liệu sẵn cho môn ${subj.name} (thêm file vào thư mục library/${subj.folder} trên GitHub quiz-backend). Bạn có thể chuyển sang tab "Tự tải tài liệu lên" để dùng ngay.`;
       }
     }
+
+    libSelectAllBtn.addEventListener('click', () => {
+      const subj = getActiveSubject();
+      if (!subj || !Array.isArray(subj.files)) return;
+      selectedLibraryFiles[subj.id] = new Set(subj.files);
+      renderLibraryPanel();
+    });
+
+    libClearAllBtn.addEventListener('click', () => {
+      const subj = getActiveSubject();
+      if (!subj) return;
+      selectedLibraryFiles[subj.id] = new Set();
+      renderLibraryPanel();
+    });
 
     function renderSubjects() {
       subjectGrid.innerHTML = '';
@@ -618,6 +761,11 @@
           showError('Môn này chưa có tài liệu sẵn trên server. Hãy chuyển sang tab "Tự tải tài liệu lên".');
           return;
         }
+        const chosenSet = ensureLibrarySelection(subj);
+        if (chosenSet.size === 0) {
+          showError('Vui lòng tích chọn ít nhất 1 file trong danh sách tài liệu có sẵn.');
+          return;
+        }
       } else if (selectedFiles.length === 0 && !pasted) {
         showError('Vui lòng chọn ít nhất 1 file (PDF, Word, TXT, Ảnh) hoặc dán nội dung văn bản.');
         return;
@@ -626,10 +774,16 @@
       const formData = new FormData();
       formData.append('subject_id', selectedSubjectId);
       formData.append('source_mode', sourceMode);
+      if (sourceMode === 'library') {
+        const chosen = Array.from(ensureLibrarySelection(subj));
+        formData.append('selected_library_files', JSON.stringify(chosen));
+      }
       if (sourceMode === 'upload') {
         selectedFiles.forEach((f) => formData.append('files', f));
         if (pasted) formData.append('pasted_text', pasted);
       }
+      const uKey = userKeyInput.value.trim();
+      if (uKey) formData.append('user_api_key', uKey);
       formData.append('num_questions', numSelect.value);
       formData.append('difficulty_mode', diffSelect.value);
 
@@ -770,7 +924,22 @@
         const tag = document.createElement('span');
         tag.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
         tag.textContent = item.topic || 'Nội dung tài liệu';
-        header.appendChild(tag);
+        const headerLeft = document.createElement('div');
+        headerLeft.className = 'flex items-center gap-2';
+        headerLeft.appendChild(tag);
+
+        const sendSideBtn = document.createElement('button');
+        sendSideBtn.type = 'button';
+        sendSideBtn.className = 'text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer';
+        sendSideBtn.textContent = 'Hỏi ở thanh bên';
+        sendSideBtn.addEventListener('click', () => {
+          lastFocusedQuestion = item;
+          const optsLines = item.opts.map((o, i) => `${LETTERS[i]}. ${o}`).join('\n');
+          const text = `Giải thích giúp mình Câu ${item.id}: ${item.q}\n${optsLines}`;
+          askSidebarAI(text);
+        });
+        headerLeft.appendChild(sendSideBtn);
+        header.appendChild(headerLeft);
 
         if (submitted) {
           const status = document.createElement('span');
@@ -845,6 +1014,133 @@
           expBox.className = 'mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed';
           expBox.innerHTML = `<span class="font-semibold text-slate-900">Giải thích (Đáp án ${LETTERS[item.ans]}):</span> ${item.exp}`;
           card.appendChild(expBox);
+
+          const actionsRow = document.createElement('div');
+          actionsRow.className = 'mt-2.5 flex flex-wrap items-center gap-2';
+
+          const askAiBtn = document.createElement('button');
+          askAiBtn.type = 'button';
+          askAiBtn.className = 'px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold cursor-pointer';
+          askAiBtn.textContent = 'Hỏi AI giải thích sâu hơn';
+
+          const openGeminiBtn = document.createElement('button');
+          openGeminiBtn.type = 'button';
+          openGeminiBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer';
+          openGeminiBtn.textContent = 'Copy & Mở Gemini cá nhân';
+
+          actionsRow.appendChild(askAiBtn);
+          actionsRow.appendChild(openGeminiBtn);
+          card.appendChild(actionsRow);
+
+          const aiPanel = document.createElement('div');
+          aiPanel.className = 'hidden mt-2.5 p-3 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-2';
+
+          const quickRow = document.createElement('div');
+          quickRow.className = 'flex flex-wrap gap-1.5';
+          const quickPrompts = [
+            'Tại sao các đáp án còn lại sai?',
+            'Cho ví dụ thực tế dễ nhớ',
+            'Mẹo phân biệt để không bị bẫy'
+          ];
+
+          const inputRow = document.createElement('div');
+          inputRow.className = 'flex gap-2';
+          const aiInput = document.createElement('input');
+          aiInput.type = 'text';
+          aiInput.placeholder = 'Nhập câu hỏi bạn muốn hỏi thêm...';
+          aiInput.className = 'flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500';
+
+          const aiSendBtn = document.createElement('button');
+          aiSendBtn.type = 'button';
+          aiSendBtn.className = 'px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer shrink-0';
+          aiSendBtn.textContent = 'Hỏi AI';
+
+          const aiAnswerBox = document.createElement('div');
+          aiAnswerBox.className = 'hidden text-xs text-slate-800 bg-white border border-indigo-100 rounded-lg p-2.5 whitespace-pre-line leading-relaxed';
+
+          async function sendExplain(promptText) {
+            const qText = (promptText || aiInput.value || '').trim();
+            if (!qText) return;
+            const baseUrl = serverUrlInput.value.trim().replace(/\/+$/, '');
+            if (!baseUrl || !baseUrl.startsWith('https://')) {
+              aiAnswerBox.textContent = 'Chưa có địa chỉ Backend Render hợp lệ.';
+              aiAnswerBox.classList.remove('hidden');
+              return;
+            }
+            aiSendBtn.disabled = true;
+            aiSendBtn.textContent = 'Đang hỏi...';
+            aiAnswerBox.textContent = 'Đang kết nối Gemini để giải thích...';
+            aiAnswerBox.classList.remove('hidden');
+            try {
+              const subj = getActiveSubject();
+              const res = await fetch(`${baseUrl}/api/explain-question`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  subject: subj ? subj.name : '',
+                  question: item.q,
+                  opts: item.opts,
+                  correct_index: item.ans,
+                  user_index: answers[item.id] !== undefined ? answers[item.id] : null,
+                  exp: item.exp || '',
+                  user_followup: qText,
+                  user_api_key: userKeyInput.value.trim()
+                })
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) {
+                throw new Error(typeof data.detail === 'string' ? data.detail : `Lỗi HTTP ${res.status}`);
+              }
+              aiAnswerBox.textContent = data.answer || 'Không có nội dung trả về.';
+            } catch (err) {
+              aiAnswerBox.textContent = 'Lỗi: ' + (err.message || 'Không kết nối được tới server.');
+            } finally {
+              aiSendBtn.disabled = false;
+              aiSendBtn.textContent = 'Hỏi AI';
+            }
+          }
+
+          quickPrompts.forEach((qp) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'px-2 py-1 rounded-md bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-medium cursor-pointer';
+            chip.textContent = qp;
+            chip.addEventListener('click', () => {
+              aiInput.value = qp;
+              sendExplain(qp);
+            });
+            quickRow.appendChild(chip);
+          });
+
+          inputRow.appendChild(aiInput);
+          inputRow.appendChild(aiSendBtn);
+          aiPanel.appendChild(quickRow);
+          aiPanel.appendChild(inputRow);
+          aiPanel.appendChild(aiAnswerBox);
+          card.appendChild(aiPanel);
+
+          askAiBtn.addEventListener('click', () => aiPanel.classList.toggle('hidden'));
+          aiSendBtn.addEventListener('click', () => sendExplain());
+          aiInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendExplain();
+          });
+
+          openGeminiBtn.addEventListener('click', async () => {
+            const subj = getActiveSubject();
+            const optsLines = item.opts.map((o, i) => `${LETTERS[i]}. ${o}`).join('\n');
+            const copyText =
+              `Môn: ${subj ? subj.name : 'Tổng hợp'}\n` +
+              `Câu hỏi: ${item.q}\n${optsLines}\n` +
+              `Đáp án đúng: ${LETTERS[item.ans]}\n` +
+              `Giải thích ngắn: ${item.exp}\n\n` +
+              `Hãy giải thích chi tiết hơn câu này giúp mình, đặc biệt là vì sao các đáp án còn lại sai.`;
+            try {
+              await navigator.clipboard.writeText(copyText);
+              openGeminiBtn.textContent = 'Đã copy! Đang mở Gemini...';
+              setTimeout(() => { openGeminiBtn.textContent = 'Copy & Mở Gemini cá nhân'; }, 2500);
+            } catch (e) {}
+            window.open('https://gemini.google.com/app', '_blank', 'noopener');
+          });
         }
 
         container.appendChild(card);
@@ -902,6 +1198,90 @@
     });
 
     resetBtn.addEventListener('click', () => startQuiz(activeQuestions));
+
+    function renderSidebarChat() {
+      sidebarChatMessages.innerHTML = '';
+      if (sidebarHistory.length === 0) {
+        sidebarChatMessages.innerHTML = '<div class="text-slate-500 leading-relaxed">Bạn có thể gõ câu hỏi bất kỳ vào đây để hỏi AI ngay bên cạnh đề thi, hoặc bấm nút "Hỏi ở thanh bên" trên từng câu hỏi.</div>';
+        return;
+      }
+      sidebarHistory.forEach((msg) => {
+        const bubble = document.createElement('div');
+        bubble.className = msg.role === 'user'
+          ? 'ml-6 p-2.5 rounded-xl bg-indigo-600 text-white whitespace-pre-line leading-relaxed'
+          : 'mr-4 p-2.5 rounded-xl bg-white border border-slate-200 text-slate-800 whitespace-pre-line leading-relaxed';
+        bubble.textContent = msg.text;
+        sidebarChatMessages.appendChild(bubble);
+      });
+      sidebarChatMessages.scrollTop = sidebarChatMessages.scrollHeight;
+    }
+
+    async function askSidebarAI(customText) {
+      const text = (customText || sidebarChatInput.value || '').trim();
+      if (!text) return;
+      if (!customText) sidebarChatInput.value = '';
+
+      const baseUrl = serverUrlInput.value.trim().replace(/\/+$/, '');
+      if (!baseUrl || !baseUrl.startsWith('https://')) {
+        sidebarHistory.push({ role: 'ai', text: 'Chưa có địa chỉ Backend Render hợp lệ.' });
+        renderSidebarChat();
+        return;
+      }
+
+      sidebarHistory.push({ role: 'user', text });
+      renderSidebarChat();
+      sidebarChatSend.disabled = true;
+      sidebarChatSend.textContent = '...';
+
+      try {
+        const subj = getActiveSubject();
+        const res = await fetch(`${baseUrl}/api/chat-tutor`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subject: subj ? subj.name : '',
+            messages: sidebarHistory,
+            user_api_key: userKeyInput.value.trim()
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(typeof data.detail === 'string' ? data.detail : `Lỗi HTTP ${res.status}`);
+        }
+        sidebarHistory.push({ role: 'ai', text: data.answer || 'Không có nội dung trả về.' });
+      } catch (err) {
+        sidebarHistory.push({ role: 'ai', text: 'Lỗi: ' + (err.message || 'Không kết nối được tới server.') });
+      } finally {
+        sidebarChatSend.disabled = false;
+        sidebarChatSend.textContent = 'Gửi';
+        renderSidebarChat();
+      }
+    }
+
+    sidebarChatSend.addEventListener('click', () => askSidebarAI());
+    sidebarChatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') askSidebarAI();
+    });
+    sidebarClearChat.addEventListener('click', () => {
+      sidebarHistory = [];
+      renderSidebarChat();
+    });
+
+    async function openAiSideWindow(url) {
+      if (lastFocusedQuestion) {
+        const optsLines = lastFocusedQuestion.opts.map((o, i) => `${LETTERS[i]}. ${o}`).join('\n');
+        const txt = `Câu ${lastFocusedQuestion.id}: ${lastFocusedQuestion.q}\n${optsLines}`;
+        try { await navigator.clipboard.writeText(txt); } catch (e) {}
+      }
+      const w = 480;
+      const h = 760;
+      const left = Math.max(0, window.screen.width - w - 20);
+      window.open(url, 'ai_side_helper', `width=${w},height=${h},left=${left},top=60,resizable=yes,scrollbars=yes`);
+    }
+
+    launchGeminiWin.addEventListener('click', () => openAiSideWindow('https://gemini.google.com/app'));
+    launchChatgptWin.addEventListener('click', () => openAiSideWindow('https://chatgpt.com/'));
+
   </script>
 </body>
 </html>
