@@ -14,16 +14,24 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">ĐL</div>
-        <div>
-          <h1 class="text-sm sm:text-base font-bold text-slate-900">Đăng Lý huhihuhu</h1>
-          <p class="text-[11px] text-slate-500">Hỗ trợ PDF, Word (.docx), PowerPoint (.pptx), TXT, Ảnh hoặc dán văn bản</p>
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col items-center gap-2.5 relative">
+      <div class="flex flex-col items-center text-center">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white flex items-center justify-center font-extrabold text-sm shadow-md shadow-indigo-500/25">ĐL</div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent">
+            Đăng Lý huhihuhu
+          </h1>
         </div>
+        <p class="text-[11px] sm:text-xs text-slate-500 mt-1">
+          Tạo đề trắc nghiệm AI từ PDF, Word, PowerPoint, Ảnh &amp; Văn bản
+        </p>
       </div>
-      <div class="flex items-center gap-2">
+
+      <div class="flex flex-wrap items-center justify-center gap-2 sm:absolute sm:right-4 sm:top-1/2 sm:-translate-y-1/2">
+        <button id="toggle-settings-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+          Key riêng &amp; Server
+        </button>
         <button id="back-setup-btn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
           Tạo đề mới
         </button>
@@ -39,34 +47,64 @@
 
   <!-- VIEW 1: UPLOAD & SERVER CONFIG -->
   <main id="setup-view" class="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+    <section id="settings-panel" class="hidden bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm sm:text-base font-bold text-slate-900">Cài đặt nâng cao — Key riêng &amp; Backend Server</h2>
+        <button id="close-settings-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">Đóng</button>
+      </div>
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="user-key-input" class="text-xs font-semibold text-slate-700">Gemini API Key riêng của bạn (tùy chọn)</label>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 underline">Lấy key miễn phí tại Google AI Studio</a>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-0.5">Để trống nếu dùng key mặc định của hệ thống; dán key riêng của bạn (chỉ lưu trên trình duyệt) để dùng hạn mức Gemini của riêng bạn.</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <input id="user-key-input" type="password" placeholder="AIza... (không bắt buộc)" class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="toggle-key-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Hiện</button>
+          <button id="apply-key-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Áp key</button>
+          <button id="clear-key-btn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">Xóa key</button>
+        </div>
+        <p id="user-key-status" class="hidden mt-1.5 text-[11px] font-semibold text-emerald-700"></p>
+      </div>
+      <div class="pt-3 border-t border-slate-100">
+        <label for="user-openai-input" class="block text-xs font-semibold text-slate-700">OpenAI / ChatGPT API Key dự phòng (tùy chọn)</label>
+        <p class="text-[11px] text-slate-500 mt-0.5">Nếu Gemini lỗi hết hạn mức, hệ thống tự chuyển sang ChatGPT (hỗ trợ nhập nhiều key cách nhau bằng dấu phẩy).</p>
+        <input id="user-openai-input" type="password" placeholder="sk-... (không bắt buộc)" class="mt-1.5 w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="server-url-input" class="block text-xs font-semibold text-slate-700 mb-1">Địa chỉ Backend Server (Render)</label>
+          <input id="server-url-input" type="url" placeholder="https://ten-app-cua-ban.onrender.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <label for="model-select" class="block text-xs font-semibold text-slate-700">Model AI</label>
+              <button id="scan-models-btn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">Quét từ Key</button>
+            </div>
+            <select id="model-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="auto" selected>Tự động nhanh (Flash -> Pro)</option>
+              <option value="auto-pro">Tự động cao cấp nhất (Pro -> Flash)</option>
+              <option value="gemini-3.5-pro">Gemini 3.5 Pro (Cao cấp)</option>
+              <option value="gemini-3-pro-preview">Gemini 3 Pro Preview (Cao cấp)</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro (Cao cấp)</option>
+              <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+              <option value="gemini-3-flash-preview">Gemini 3 Flash (Preview)</option>
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+              <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
+              <option value="gemma-3-27b-it">Gemma 3 27B</option>
+              <option value="custom">Nhập mã model khác...</option>
+            </select>
+            <input id="custom-model-input" type="text" placeholder="Ví dụ: gemini-4-..., gemma-..." class="hidden mt-2 w-full px-3 py-2 rounded-xl border border-indigo-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+      </div>
+    </section>
+
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
       <div>
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">1. Địa chỉ Backend Server (Render)</h2>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">Không cần API Key</span>
-        </div>
-        <p class="text-xs text-slate-500 mt-0.5">Dán link server FastAPI bạn đã deploy lên Render (hoặc sửa biến <code class="bg-slate-100 px-1 rounded">DEFAULT_SERVER_URL</code> trong code trước khi đưa lên Netlify).</p>
-        <input id="server-url-input" type="url" placeholder="https://ten-app-cua-ban.onrender.com" class="mt-2.5 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        <div class="mt-3 pt-3 border-t border-slate-100">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="user-key-input" class="text-xs font-semibold text-slate-700">Gemini API Key riêng của bạn (tùy chọn)</label>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 underline">Lấy key miễn phí tại Google AI Studio</a>
-          </div>
-          <p class="text-[11px] text-slate-500 mt-0.5">Để trống nếu dùng key mặc định của hệ thống; dán key riêng của bạn (chỉ lưu trên trình duyệt) để dùng hạn mức Gemini của riêng bạn.</p>
-          <div class="mt-2 flex flex-wrap gap-2">
-            <input id="user-key-input" type="password" placeholder="AIza... (không bắt buộc)" class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button id="toggle-key-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Hiện</button>
-            <button id="apply-key-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Áp key</button>
-            <button id="clear-key-btn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">Xóa key</button>
-          </div>
-          <p id="user-key-status" class="hidden mt-1.5 text-[11px] font-semibold text-emerald-700"></p>
-        </div>
-      </div>
-
-      <div class="border-t border-slate-100 pt-5">
-        <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">2. Chọn môn học</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">1. Chọn môn học</h2>
             <p class="text-xs text-slate-500 mt-0.5">Chọn môn để dùng tài liệu có sẵn hoặc tự tải tài liệu của bạn lên.</p>
           </div>
           <button id="refresh-subjects-btn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
@@ -77,7 +115,7 @@
       </div>
 
       <div class="border-t border-slate-100 pt-5">
-        <h2 class="text-base sm:text-lg font-bold text-slate-900">3. Chọn nguồn tài liệu</h2>
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">2. Chọn nguồn tài liệu</h2>
         <div class="mt-3 grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100">
           <button id="tab-library-btn" type="button" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
             Tài liệu có sẵn của môn
@@ -130,6 +168,17 @@
       </div>
 
       <div class="border-t border-slate-100 pt-5">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">3. Đặt lệnh yêu cầu cho AI (tùy chọn)</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Ghi rõ phần bạn muốn tập trung, dạng câu hỏi hoặc ngôn ngữ đề thi trước khi tạo đề (có thể bỏ trống).</p>
+        <div class="mt-2 flex flex-wrap gap-1.5">
+          <button type="button" class="prompt-preset px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-medium cursor-pointer" data-prompt="Tập trung vào các câu hỏi tình huống thực tế và tính toán.">+ Câu hỏi tình huống</button>
+          <button type="button" class="prompt-preset px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-medium cursor-pointer" data-prompt="Nhấn mạnh các mốc thời gian, điều kiện luật và so sánh dễ nhầm lẫn.">+ Mốc thời gian &amp; điều kiện</button>
+          <button type="button" class="prompt-preset px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-medium cursor-pointer" data-prompt="Viết toàn bộ câu hỏi, đáp án và giải thích bằng tiếng Anh.">+ Ra đề bằng tiếng Anh</button>
+        </div>
+        <textarea id="custom-prompt-input" rows="2" placeholder="Ví dụ: Chỉ hỏi trọng tâm Chương 2 và 3, ra nhiều câu gài bẫy về điều kiện L/C..." class="mt-2 w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      </div>
+
+      <div class="border-t border-slate-100 pt-5">
         <h2 class="text-base sm:text-lg font-bold text-slate-900">4. Cấu hình đề thi</h2>
         <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
@@ -158,6 +207,7 @@
               <option value="60">60 phút</option>
             </select>
           </div>
+
         </div>
       </div>
 
@@ -180,6 +230,17 @@
         </button>
       </div>
     </section>
+
+    <section id="saved-quizzes-section" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Đề thi đã lưu của bạn</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Mỗi đề tạo thành công sẽ được tự động lưu lại trên trình duyệt để bạn làm lại bất cứ lúc nào.</p>
+        </div>
+        <button id="clear-saved-quizzes-btn" type="button" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Xóa tất cả</button>
+      </div>
+      <div id="saved-quizzes-list" class="space-y-2"></div>
+    </section>
   </main>
 
   <!-- VIEW 2: QUIZ TAKING -->
@@ -201,6 +262,7 @@
         </div>
       </div>
 
+      <div id="quiz-source-badge" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200 px-3.5 py-2 text-xs text-indigo-900 font-medium"></div>
       <div id="questions-container" class="space-y-4"></div>
     </section>
 
@@ -317,8 +379,15 @@
     const quizControls = document.getElementById('quiz-controls');
     const backSetupBtn = document.getElementById('back-setup-btn');
 
+    const settingsPanel = document.getElementById('settings-panel');
+    const toggleSettingsBtn = document.getElementById('toggle-settings-btn');
+    const closeSettingsBtn = document.getElementById('close-settings-btn');
+    const savedQuizzesList = document.getElementById('saved-quizzes-list');
+    const clearSavedQuizzesBtn = document.getElementById('clear-saved-quizzes-btn');
+    const SAVED_QUIZZES_KEY = 'dang_ly_saved_quizzes_v1';
     const serverUrlInput = document.getElementById('server-url-input');
     const userKeyInput = document.getElementById('user-key-input');
+    const userOpenaiInput = document.getElementById('user-openai-input');
     const toggleKeyBtn = document.getElementById('toggle-key-btn');
     const applyKeyBtn = document.getElementById('apply-key-btn');
     const clearKeyBtn = document.getElementById('clear-key-btn');
@@ -349,6 +418,60 @@
     const fileListEl = document.getElementById('file-list');
     const clearFilesBtn = document.getElementById('clear-files-btn');
     const MAX_FILES = 50;
+    const customPromptInput = document.getElementById('custom-prompt-input');
+    const modelSelect = document.getElementById('model-select');
+    const customModelInput = document.getElementById('custom-model-input');
+    const scanModelsBtn = document.getElementById('scan-models-btn');
+
+    modelSelect.addEventListener('change', () => {
+      customModelInput.classList.toggle('hidden', modelSelect.value !== 'custom');
+    });
+
+    scanModelsBtn.addEventListener('click', async () => {
+      hideError();
+      const baseUrl = serverUrlInput.value.trim().replace(/\/+$/, '');
+      if (!baseUrl || !baseUrl.startsWith('https://')) {
+        showError('Chưa có địa chỉ Backend Render hợp lệ.');
+        return;
+      }
+      scanModelsBtn.textContent = 'Đang quét...';
+      scanModelsBtn.disabled = true;
+      try {
+        const uKey = encodeURIComponent(userKeyInput.value.trim());
+        const res = await fetch(`${baseUrl}/api/models?user_api_key=${uKey}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : `HTTP ${res.status}`);
+        if (Array.isArray(data.models) && data.models.length > 0) {
+          const existingVals = new Set(Array.from(modelSelect.options).map((o) => o.value));
+          const customOpt = modelSelect.querySelector('option[value="custom"]');
+          data.models.forEach((m) => {
+            if (!existingVals.has(m.id)) {
+              const opt = document.createElement('option');
+              opt.value = m.id;
+              opt.textContent = m.name && m.name !== m.id ? `${m.name} (${m.id})` : m.id;
+              modelSelect.insertBefore(opt, customOpt);
+              existingVals.add(m.id);
+            }
+          });
+          scanModelsBtn.textContent = `Đã thêm (${data.models.length})`;
+          setTimeout(() => { scanModelsBtn.textContent = 'Quét từ Key'; }, 2500);
+        } else {
+          scanModelsBtn.textContent = 'Quét từ Key';
+        }
+      } catch (err) {
+        scanModelsBtn.textContent = 'Quét từ Key';
+        showError('Không quét được model: ' + (err.message || 'Kiểm tra lại backend hoặc API Key.'));
+      } finally {
+        scanModelsBtn.disabled = false;
+      }
+    });
+    document.querySelectorAll('.prompt-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const add = btn.getAttribute('data-prompt') || '';
+        const cur = customPromptInput.value.trim();
+        customPromptInput.value = cur ? `${cur} ${add}` : add;
+      });
+    });
     const numSelect = document.getElementById('num-select');
     const diffSelect = document.getElementById('diff-select');
     const timeSelect = document.getElementById('time-select');
@@ -357,6 +480,7 @@
     const generateBtn = document.getElementById('generate-btn');
     const demoBtn = document.getElementById('demo-btn');
 
+    const quizSourceBadge = document.getElementById('quiz-source-badge');
     const container = document.getElementById('questions-container');
     const navGrid = document.getElementById('nav-grid');
     const progressBadge = document.getElementById('progress-badge');
@@ -404,7 +528,11 @@
 
     try {
       userKeyInput.value = localStorage.getItem('user_gemini_api_key') || '';
+      userOpenaiInput.value = localStorage.getItem('user_openai_api_key') || '';
     } catch (e) {}
+    userOpenaiInput.addEventListener('input', () => {
+      try { localStorage.setItem('user_openai_api_key', userOpenaiInput.value.trim()); } catch (e) {}
+    });
     updateKeyStatus(false);
 
     function saveUserKey(showMsg) {
@@ -429,6 +557,110 @@
       userKeyInput.value = '';
       saveUserKey(false);
     });
+
+    toggleSettingsBtn.addEventListener('click', () => settingsPanel.classList.toggle('hidden'));
+    closeSettingsBtn.addEventListener('click', () => settingsPanel.classList.add('hidden'));
+
+    function loadSavedQuizzes() {
+      try {
+        const raw = localStorage.getItem(SAVED_QUIZZES_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function persistSavedQuizzes(list) {
+      try {
+        localStorage.setItem(SAVED_QUIZZES_KEY, JSON.stringify(list.slice(0, 25)));
+      } catch (e) {}
+    }
+
+    function saveGeneratedQuiz(questions, subjectName, modelUsed, keyUsed) {
+      if (!Array.isArray(questions) || questions.length === 0) return;
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const timeLabel = `${pad(now.getDate())}/${pad(now.getMonth() + 1)} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const entry = {
+        id: 'quiz_' + Date.now(),
+        title: `${subjectName || 'Đề tổng hợp'} — ${questions.length} câu`,
+        subject: subjectName || 'Tổng hợp',
+        count: questions.length,
+        model: modelUsed || '',
+        keyUsed: keyUsed || '',
+        createdAt: timeLabel,
+        timeMinutes: parseInt(timeSelect.value, 10) || 30,
+        questions
+      };
+      const existing = loadSavedQuizzes();
+      existing.unshift(entry);
+      persistSavedQuizzes(existing);
+      renderSavedQuizzes();
+    }
+
+    function renderSavedQuizzes() {
+      const list = loadSavedQuizzes();
+      savedQuizzesList.innerHTML = '';
+      clearSavedQuizzesBtn.classList.toggle('hidden', list.length === 0);
+
+      if (list.length === 0) {
+        savedQuizzesList.innerHTML = '<p class="text-xs text-slate-400 py-2">Chưa có đề nào được lưu. Khi bạn tạo đề thành công, đề sẽ tự động xuất hiện ở đây.</p>';
+        return;
+      }
+
+      list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/60';
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0';
+        const t = document.createElement('p');
+        t.className = 'text-xs sm:text-sm font-semibold text-slate-800 truncate';
+        t.textContent = item.title;
+        const meta = document.createElement('p');
+        meta.className = 'text-[11px] text-slate-500 mt-0.5';
+        meta.textContent = `Tạo lúc ${item.createdAt}` + (item.model ? ` • Model: ${item.model}` : '') + (item.keyUsed ? ` • Key: ${item.keyUsed}` : '');
+        info.appendChild(t);
+        info.appendChild(meta);
+
+        const btns = document.createElement('div');
+        btns.className = 'flex items-center gap-2 shrink-0';
+
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer';
+        playBtn.textContent = 'Làm lại';
+        playBtn.addEventListener('click', () => {
+          if (item.timeMinutes) timeSelect.value = String(item.timeMinutes);
+          startQuiz(item.questions, { model: item.model, key: item.keyUsed });
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-rose-100 text-slate-700 hover:text-rose-700 text-xs font-semibold cursor-pointer';
+        delBtn.textContent = 'Xóa';
+        delBtn.addEventListener('click', () => {
+          const cur = loadSavedQuizzes();
+          cur.splice(idx, 1);
+          persistSavedQuizzes(cur);
+          renderSavedQuizzes();
+        });
+
+        btns.appendChild(playBtn);
+        btns.appendChild(delBtn);
+        row.appendChild(info);
+        row.appendChild(btns);
+        savedQuizzesList.appendChild(row);
+      });
+    }
+
+    clearSavedQuizzesBtn.addEventListener('click', () => {
+      persistSavedQuizzes([]);
+      renderSavedQuizzes();
+    });
+
+    renderSavedQuizzes();
 
     toggleKeyBtn.addEventListener('click', () => {
       const isPwd = userKeyInput.type === 'password';
@@ -822,8 +1054,14 @@
       }
       const uKey = userKeyInput.value.trim();
       if (uKey) formData.append('user_api_key', uKey);
+      const oaKey = userOpenaiInput.value.trim();
+      if (oaKey) formData.append('user_openai_key', oaKey);
       formData.append('num_questions', numSelect.value);
       formData.append('difficulty_mode', diffSelect.value);
+      const chosenModel = modelSelect.value === 'custom' ? (customModelInput.value.trim() || 'auto') : modelSelect.value;
+      formData.append('model_name', chosenModel);
+      const customReq = customPromptInput.value.trim();
+      if (customReq) formData.append('custom_instruction', customReq);
 
       setLoading(true);
       try {
@@ -842,7 +1080,8 @@
           throw new Error('Server không trả về danh sách câu hỏi hợp lệ.');
         }
         setLoading(false);
-        startQuiz(data.questions);
+        saveGeneratedQuiz(data.questions, data.subject || (subj ? subj.name : ''), data.model_used || '', data.key_used || '');
+        startQuiz(data.questions, { model: data.model_used || '', key: data.key_used || '' });
       } catch (err) {
         setLoading(false);
         showError('Không kết nối được tới Backend: ' + (err.message || 'Kiểm tra lại link Render hoặc cấu hình CORS.'));
@@ -881,7 +1120,16 @@
       }, 1000);
     }
 
-    function startQuiz(questions) {
+    function startQuiz(questions, metaInfo = null) {
+      if (metaInfo && (metaInfo.model || metaInfo.key)) {
+        const parts = [];
+        if (metaInfo.model) parts.push(`Model: ${metaInfo.model}`);
+        if (metaInfo.key) parts.push(`Key: ${metaInfo.key}`);
+        quizSourceBadge.textContent = `Đã tạo bằng ${parts.join(' • ')}`;
+        quizSourceBadge.classList.remove('hidden');
+      } else {
+        quizSourceBadge.classList.add('hidden');
+      }
       activeQuestions = questions;
       answers = {};
       submitted = false;
@@ -1122,7 +1370,8 @@
                   user_index: answers[item.id] !== undefined ? answers[item.id] : null,
                   exp: item.exp || '',
                   user_followup: qText,
-                  user_api_key: userKeyInput.value.trim()
+                  user_api_key: userKeyInput.value.trim(),
+                  user_openai_key: userOpenaiInput.value.trim()
                 })
               });
               const data = await res.json().catch(() => ({}));
@@ -1279,7 +1528,8 @@
           body: JSON.stringify({
             subject: subj ? subj.name : '',
             messages: sidebarHistory,
-            user_api_key: userKeyInput.value.trim()
+            user_api_key: userKeyInput.value.trim(),
+                  user_openai_key: userOpenaiInput.value.trim()
           })
         });
         const data = await res.json().catch(() => ({}));
