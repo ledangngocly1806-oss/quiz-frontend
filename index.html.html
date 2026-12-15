@@ -11,6 +11,13 @@
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .opt-btn { transition: all 0.15s ease; }
+    #print-area { display: none; }
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      header, #setup-view, #quiz-view, #confirm-modal { display: none !important; }
+      #print-area { display: block !important; padding: 12px 20px; font-size: 13px; line-height: 1.55; }
+      .print-q { break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
@@ -235,9 +242,15 @@
       <div class="flex items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold text-slate-900">Đề thi đã lưu của bạn</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Mỗi đề tạo thành công sẽ được tự động lưu lại trên trình duyệt để bạn làm lại bất cứ lúc nào.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Lưu trên trình duyệt để làm lại hoặc xuất PDF / gửi file .json cho bạn bè (0 tốn API).</p>
         </div>
-        <button id="clear-saved-quizzes-btn" type="button" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Xóa tất cả</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <label for="import-json-input" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold cursor-pointer">
+            Mở file đề (.json)
+          </label>
+          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+          <button id="clear-saved-quizzes-btn" type="button" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Xóa tất cả</button>
+        </div>
       </div>
       <div id="saved-quizzes-list" class="space-y-2"></div>
     </section>
@@ -262,7 +275,20 @@
         </div>
       </div>
 
-      <div id="quiz-source-badge" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200 px-3.5 py-2 text-xs text-indigo-900 font-medium"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="quiz-source-badge" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200 px-3.5 py-2 text-xs text-indigo-900 font-medium"></div>
+        <div id="quiz-export-bar" class="flex flex-wrap items-center gap-1.5 ml-auto">
+          <button id="export-pdf-blank-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+            Xuất PDF (Đề)
+          </button>
+          <button id="export-pdf-ans-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+            Xuất PDF (Đáp án)
+          </button>
+          <button id="export-json-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-indigo-700 text-xs font-semibold cursor-pointer">
+            Tải file đề (.json)
+          </button>
+        </div>
+      </div>
       <div id="questions-container" class="space-y-4"></div>
     </section>
 
@@ -326,6 +352,8 @@
     </div>
   </div>
 
+  <div id="print-area"></div>
+
   <script>
     // Dán sẵn link Render Backend của bạn vào đây trước khi đẩy lên Netlify để người dùng không phải tự nhập:
     const DEFAULT_SERVER_URL = 'https://quiz-backend-2rrp.onrender.com';
@@ -384,6 +412,12 @@
     const closeSettingsBtn = document.getElementById('close-settings-btn');
     const savedQuizzesList = document.getElementById('saved-quizzes-list');
     const clearSavedQuizzesBtn = document.getElementById('clear-saved-quizzes-btn');
+    const importJsonInput = document.getElementById('import-json-input');
+    const exportPdfBlankBtn = document.getElementById('export-pdf-blank-btn');
+    const exportPdfAnsBtn = document.getElementById('export-pdf-ans-btn');
+    const exportJsonBtn = document.getElementById('export-json-btn');
+    const printArea = document.getElementById('print-area');
+    let activeQuizTitle = 'Đề trắc nghiệm';
     const SAVED_QUIZZES_KEY = 'dang_ly_saved_quizzes_v1';
     const serverUrlInput = document.getElementById('server-url-input');
     const userKeyInput = document.getElementById('user-key-input');
@@ -596,7 +630,106 @@
       const existing = loadSavedQuizzes();
       existing.unshift(entry);
       persistSavedQuizzes(existing);
-      renderSavedQuizzes();
+  
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function exportQuizToPdf(questions, title, includeAnswers) {
+      if (!Array.isArray(questions) || questions.length === 0) return;
+      const modeLabel = includeAnswers ? 'ĐỀ THI KÈM ĐÁP ÁN & GIẢI THÍCH' : 'ĐỀ THI TRẮC NGHIỆM';
+      let bodyHtml = `
+        <div style="border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-bottom: 16px;">
+          <h1 style="font-size: 18px; font-weight: 700; margin: 0;">${escapeHtml(title || 'Đề trắc nghiệm')}</h1>
+          <p style="font-size: 12px; color: #475569; margin: 4px 0 0 0;">Đăng Lý huhihuhu • ${modeLabel} • Tổng số: ${questions.length} câu</p>
+        </div>
+      `;
+      questions.forEach((item, idx) => {
+        const qNum = item.id || (idx + 1);
+        const optsHtml = (item.opts || []).map((opt, i) => {
+          const isAns = includeAnswers && i === item.ans;
+          return `<div style="margin: 3px 0 3px 14px; ${isAns ? 'font-weight: 700; color: #047857;' : ''}">${LETTERS[i]}. ${escapeHtml(opt)}${isAns ? ' ✓' : ''}</div>`;
+        }).join('');
+        const expHtml = includeAnswers && item.exp
+          ? `<div style="margin-top: 6px; padding: 6px 10px; background: #f8fafc; border-left: 3px solid #4f46e5; font-size: 12px;"><strong>Giải thích (${LETTERS[item.ans]}):</strong> ${escapeHtml(item.exp)}</div>`
+          : '';
+        bodyHtml += `
+          <div class="print-q">
+            <div style="font-weight: 600; margin-bottom: 4px;">Câu ${qNum}. ${escapeHtml(item.q)}</div>
+            ${optsHtml}
+            ${expHtml}
+          </div>
+        `;
+      });
+      printArea.innerHTML = bodyHtml;
+      window.print();
+    }
+
+    function downloadQuizJson(quizObj) {
+      const payload = {
+        title: quizObj.title || activeQuizTitle || 'De_trac_nghiem',
+        subject: quizObj.subject || '',
+        timeMinutes: quizObj.timeMinutes || parseInt(timeSelect.value, 10) || 30,
+        model: quizObj.model || '',
+        keyUsed: quizObj.keyUsed || '',
+        createdAt: quizObj.createdAt || '',
+        questions: quizObj.questions || []
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const safeName = (payload.title || 'de_thi').replace(/[^a-zA-Z0-9_\-\u00C0-\u1EF9 ]+/g, '_').trim().slice(0, 60);
+      a.download = `${safeName || 'de_thi'}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    importJsonInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      importJsonInput.value = '';
+      if (!file) return;
+      hideError();
+      try {
+        const txt = await file.text();
+        const parsed = JSON.parse(txt);
+        const qs = Array.isArray(parsed) ? parsed : parsed.questions;
+        if (!Array.isArray(qs) || qs.length === 0) {
+          throw new Error('File JSON không chứa danh sách câu hỏi hợp lệ.');
+        }
+        const title = (parsed.title || file.name.replace(/\.json$/i, '') || `Đề nhập (${qs.length} câu)`);
+        const entry = {
+          id: 'quiz_' + Date.now(),
+          title,
+          subject: parsed.subject || 'Đề chia sẻ',
+          count: qs.length,
+          model: parsed.model || 'File .json',
+          keyUsed: parsed.keyUsed || '',
+          createdAt: parsed.createdAt || 'Nhập từ file',
+          timeMinutes: parsed.timeMinutes || 30,
+          questions: qs
+        };
+        const existing = loadSavedQuizzes();
+        existing.unshift(entry);
+        persistSavedQuizzes(existing);
+        renderSavedQuizzes();
+        if (entry.timeMinutes) timeSelect.value = String(entry.timeMinutes);
+        startQuiz(entry.questions, { model: entry.model, key: entry.keyUsed, title: entry.title });
+      } catch (err) {
+        showError('Không đọc được file đề .json: ' + (err.message || 'Định dạng không hợp lệ.'));
+      }
+    });
+
+    exportPdfBlankBtn.addEventListener('click', () => exportQuizToPdf(activeQuestions, activeQuizTitle, false));
+    exportPdfAnsBtn.addEventListener('click', () => exportQuizToPdf(activeQuestions, activeQuizTitle, true));
+    exportJsonBtn.addEventListener('click', () => downloadQuizJson({ title: activeQuizTitle, questions: activeQuestions }));
+
+    renderSavedQuizzes();
     }
 
     function renderSavedQuizzes() {
@@ -633,8 +766,20 @@
         playBtn.textContent = 'Làm lại';
         playBtn.addEventListener('click', () => {
           if (item.timeMinutes) timeSelect.value = String(item.timeMinutes);
-          startQuiz(item.questions, { model: item.model, key: item.keyUsed });
+          startQuiz(item.questions, { model: item.model, key: item.keyUsed, title: item.title });
         });
+
+        const pdfBtn = document.createElement('button');
+        pdfBtn.type = 'button';
+        pdfBtn.className = 'px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer';
+        pdfBtn.textContent = 'PDF';
+        pdfBtn.addEventListener('click', () => exportQuizToPdf(item.questions, item.title, true));
+
+        const jsonBtn = document.createElement('button');
+        jsonBtn.type = 'button';
+        jsonBtn.className = 'px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-indigo-700 text-xs font-semibold cursor-pointer';
+        jsonBtn.textContent = '.JSON';
+        jsonBtn.addEventListener('click', () => downloadQuizJson(item));
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
@@ -648,6 +793,8 @@
         });
 
         btns.appendChild(playBtn);
+        btns.appendChild(pdfBtn);
+        btns.appendChild(jsonBtn);
         btns.appendChild(delBtn);
         row.appendChild(info);
         row.appendChild(btns);
@@ -1081,7 +1228,7 @@
         }
         setLoading(false);
         saveGeneratedQuiz(data.questions, data.subject || (subj ? subj.name : ''), data.model_used || '', data.key_used || '');
-        startQuiz(data.questions, { model: data.model_used || '', key: data.key_used || '' });
+        startQuiz(data.questions, { model: data.model_used || '', key: data.key_used || '', title: `${data.subject || (subj ? subj.name : 'Đề thi')} — ${data.questions.length} câu` });
       } catch (err) {
         setLoading(false);
         showError('Không kết nối được tới Backend: ' + (err.message || 'Kiểm tra lại link Render hoặc cấu hình CORS.'));
@@ -1121,6 +1268,7 @@
     }
 
     function startQuiz(questions, metaInfo = null) {
+      activeQuizTitle = (metaInfo && metaInfo.title) ? metaInfo.title : `Đề trắc nghiệm (${questions.length} câu)`;
       if (metaInfo && (metaInfo.model || metaInfo.key)) {
         const parts = [];
         if (metaInfo.model) parts.push(`Model: ${metaInfo.model}`);
