@@ -53,10 +53,13 @@
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 underline">Lấy key miễn phí tại Google AI Studio</a>
           </div>
           <p class="text-[11px] text-slate-500 mt-0.5">Để trống nếu dùng key mặc định của hệ thống; dán key riêng của bạn (chỉ lưu trên trình duyệt) để dùng hạn mức Gemini của riêng bạn.</p>
-          <div class="mt-2 flex gap-2">
-            <input id="user-key-input" type="password" placeholder="AIza... (không bắt buộc)" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="mt-2 flex flex-wrap gap-2">
+            <input id="user-key-input" type="password" placeholder="AIza... (không bắt buộc)" class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <button id="toggle-key-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Hiện</button>
+            <button id="apply-key-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Áp key</button>
+            <button id="clear-key-btn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">Xóa key</button>
           </div>
+          <p id="user-key-status" class="hidden mt-1.5 text-[11px] font-semibold text-emerald-700"></p>
         </div>
       </div>
 
@@ -317,6 +320,9 @@
     const serverUrlInput = document.getElementById('server-url-input');
     const userKeyInput = document.getElementById('user-key-input');
     const toggleKeyBtn = document.getElementById('toggle-key-btn');
+    const applyKeyBtn = document.getElementById('apply-key-btn');
+    const clearKeyBtn = document.getElementById('clear-key-btn');
+    const userKeyStatus = document.getElementById('user-key-status');
     const subjectGrid = document.getElementById('subject-grid');
     const refreshSubjectsBtn = document.getElementById('refresh-subjects-btn');
     const tabLibraryBtn = document.getElementById('tab-library-btn');
@@ -382,14 +388,46 @@
       serverUrlInput.value = DEFAULT_SERVER_URL;
     }
 
+    function updateKeyStatus(showSavedMsg) {
+      const val = userKeyInput.value.trim();
+      if (val) {
+        clearKeyBtn.classList.remove('hidden');
+        userKeyStatus.classList.remove('hidden');
+        userKeyStatus.textContent = showSavedMsg
+          ? 'Đã áp dụng Gemini Key riêng của bạn! Khi tạo đề hoặc hỏi AI, web sẽ dùng key này.'
+          : 'Đang dùng Gemini Key riêng của bạn.';
+      } else {
+        clearKeyBtn.classList.add('hidden');
+        userKeyStatus.classList.add('hidden');
+      }
+    }
+
     try {
       userKeyInput.value = localStorage.getItem('user_gemini_api_key') || '';
     } catch (e) {}
+    updateKeyStatus(false);
 
-    userKeyInput.addEventListener('change', () => {
+    function saveUserKey(showMsg) {
+      const val = userKeyInput.value.trim();
       try {
-        localStorage.setItem('user_gemini_api_key', userKeyInput.value.trim());
+        localStorage.setItem('user_gemini_api_key', val);
       } catch (e) {}
+      updateKeyStatus(showMsg);
+    }
+
+    userKeyInput.addEventListener('input', () => saveUserKey(false));
+    applyKeyBtn.addEventListener('click', () => {
+      const val = userKeyInput.value.trim();
+      if (!val) {
+        showError('Bạn chưa dán Gemini API Key vào ô (hoặc bấm Tạo đề ngay để dùng key mặc định của hệ thống).');
+        return;
+      }
+      hideError();
+      saveUserKey(true);
+    });
+    clearKeyBtn.addEventListener('click', () => {
+      userKeyInput.value = '';
+      saveUserKey(false);
     });
 
     toggleKeyBtn.addEventListener('click', () => {
